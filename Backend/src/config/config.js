@@ -10,6 +10,7 @@ const _config = {
     REDIS_PASSWORD: process.env.REDIS_PASSWORD,
     EMAIL_USER: process.env.EMAIL_USER,
     EMAIL_PASS: process.env.EMAIL_PASS,
+    ORIGIN: process.env.ORIGIN
 }
 
 const config = Object.freeze(_config)
