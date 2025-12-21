@@ -3,8 +3,8 @@ import { FaArrowLeft, FaPaperPlane, FaPaperclip, FaSmile, FaTimes, FaTrash, FaCh
 import { EllipsisVertical } from "lucide-react";
 import API from "../Utils/API";
 import io from "socket.io-client";
-import Picker from '@emoji-mart/react';
-import data from '@emoji-mart/data';
+// 🚨 Emoji Mart hata kar Emoji Picker React use kiya hai
+import EmojiPicker from 'emoji-picker-react';
 import { toast } from "react-hot-toast";
 
 const ENDPOINT = import.meta.env.VITE_BACKEND_SOCKET_URL;
@@ -53,7 +53,8 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
             if (!event.target.closest(".bubble-container")) {
                 setActiveBubbleMenu(null);
             }
-            if (!event.target.closest(".emoji-trigger") && !event.target.closest("em-emoji-picker")) {
+            // 🚨 Emoji picker class name change for outside click
+            if (!event.target.closest(".emoji-trigger") && !event.target.closest(".EmojiPickerReact")) {
                 setShowEmoji(false);
             }
         };
@@ -217,6 +218,11 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
 
     useEffect(() => { scrollRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
+    // 🚨 Emoji select handler
+    const onEmojiClick = (emojiData) => {
+        setNewMessage((prev) => prev + emojiData.emoji);
+    };
+
     return (
         <div className="flex flex-col h-full w-full bg-[#0b141a] relative overflow-hidden">
 
@@ -289,7 +295,7 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
                                         </div>
                                     )}
                                 </div>
-                                {/*  Bottom Right Loading & Time */}
+                                {/* Bottom Right Loading & Time */}
                                 <div className="flex items-center justify-end gap-1 mt-1">
                                     <span className="text-[9px] text-gray-300">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                     {isSender && (
@@ -321,7 +327,21 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
             {!isSelectionMode && (
                 <div className="h-16 bg-[#202c33] flex items-center px-4 gap-3 z-50">
                     <FaSmile className="text-gray-400 text-xl cursor-pointer emoji-trigger shrink-0" onClick={() => setShowEmoji(!showEmoji)} />
-                    {showEmoji && <div className="absolute bottom-20 left-4 z-50 w-full max-w-[300px]"><Picker data={data} onEmojiSelect={(e) => setNewMessage(newMessage + e.native)} theme="dark" /></div>}
+                    
+                    {/* 🚨 Updated Emoji Picker Component */}
+                    {showEmoji && (
+                        <div className="absolute bottom-20 left-4 z-50">
+                            <EmojiPicker 
+                                onEmojiClick={onEmojiClick} 
+                                theme="dark" 
+                                searchDisabled={false}
+                                skinTonesDisabled={true}
+                                width={300}
+                                height={400}
+                            />
+                        </div>
+                    )}
+
                     <label className="cursor-pointer shrink-0"><FaPaperclip className="text-gray-400 text-xl" /><input type="file" hidden multiple onChange={handleFileChange} /></label>
                     <input className="flex-1 bg-[#2a3942] outline-none rounded-lg py-2 px-4 text-sm text-white" placeholder={editingMsgId ? "Edit..." : "Type a message..."} value={newMessage} onChange={(e) => setNewMessage(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !uploading && handleSendMessage()} />
                     <button onClick={handleSendMessage} disabled={uploading} className="bg-[#00a884] p-3 rounded-full shrink-0">
