@@ -161,7 +161,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
         e.stopPropagation();
         const result = await Swal.fire({
             title: 'Remove User?',
-            text: "User Sidebar se hat jayega par chat history safe rahegi.",
+            text: "User Removed from Sidebar",
             icon: 'warning',
             background: '#233138',
             color: '#fff',
