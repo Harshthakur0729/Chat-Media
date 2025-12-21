@@ -3,7 +3,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import Login from './Component/Auth/Login'
 import Register from './Component/Auth/Register'
 import "./App.css"
-import IsGuest from './Component/Utils/Isguest'
+import IsGuest from './Component/Utils/IsGuest'
 import Chat from './Component/Pages/Chat'
 import IsAuth from './Component/Utils/IsAuth'
 import ForgotPassword from './Component/Auth/Forgot'
