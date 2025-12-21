@@ -17,9 +17,10 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
     const [showEmoji, setShowEmoji] = useState(false);
     const [activeBubbleMenu, setActiveBubbleMenu] = useState(null);
     const [editingMsgId, setEditingMsgId] = useState(null);
-    const [selectedFiles, setSelectedFiles] = useState([]); 
+    const [selectedFiles, setSelectedFiles] = useState([]);
     const [uploading, setUploading] = useState(false);
-
+    // Online/Offline Status
+    const [onlineUsers, setOnlineUsers] = useState([]);
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
         const fileObjects = files.map(file => ({
@@ -72,13 +73,22 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
             } catch (err) { console.log(err); }
         };
         setupUser();
-        return () => socketRef.current.disconnect();
+        // return () => socketRef.current.disconnect();
     }, []);
 
     useEffect(() => {
         if (!chat?._id || !socketRef.current) return;
         socketRef.current.emit("join chat", chat._id);
         fetchMessages();
+
+
+        socketRef.current.on("user online", (userId) => {
+            setOnlineUsers((prev) => [...new Set([...prev, userId])]);
+        });
+
+        socketRef.current.on("user offline", (userId) => {
+            setOnlineUsers((prev) => prev.filter((id) => id !== userId));
+        });
 
         socketRef.current.on("message recieved", (newMsg) => {
             if (newMsg.chat._id !== chat._id) return;
@@ -100,9 +110,23 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
             socketRef.current.off("message recieved");
             socketRef.current.off("message deleted");
             socketRef.current.off("message updated");
+            socketRef.current.off("user online");
+            socketRef.current.off("user offline");
         };
     }, [chat._id]);
 
+
+
+    useEffect(() => {
+        if (chat && !chat.isGroupChat && currentUser) {
+            const otherUser = chat.users.find(u => u._id !== currentUser?._id);
+            if (otherUser?.isOnline) {
+                setOnlineUsers(prev => [...new Set([...prev, otherUser._id])]);
+            } else {
+                setOnlineUsers(prev => prev.filter(id => id !== otherUser?._id));
+            }
+        }
+    }, [chat?._id, currentUser?._id]);
     const fetchMessages = async () => {
         try {
             const res = await API.get(`/message/${chat._id}`);
@@ -114,14 +138,15 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
     const getStatusText = () => {
         if (!chat) return "";
         if (chat.isGroupChat) {
-            const onlineMembers = chat.users
-                .filter(u => u.isOnline)
-                .map(u => u._id === currentUser?._id ? "You" : u.name);
-            if (onlineMembers.length === 0) return "offline";
-            return onlineMembers.join(", ");
+            const onlineMembersCount = chat.users.filter(
+                u => u._id !== currentUser?._id && onlineUsers.includes(u._id)
+            ).length;
+            return onlineMembersCount > 0 ? `${onlineMembersCount} online` : "offline";
         } else {
             const otherUser = chat.users.find(u => u._id !== currentUser?._id);
-            return otherUser?.isOnline ? "online" : "offline";
+            if (!otherUser) return "offline";
+            const isOnline = onlineUsers.includes(otherUser?._id)
+            return isOnline ? "online" : "offline";
         }
     };
 
@@ -231,9 +256,19 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
                 <div className="flex items-center gap-3 min-w-0">
                     <FaArrowLeft className="md:hidden text-gray-400 cursor-pointer" onClick={onBack} />
                     <img src={chat.isGroupChat ? chat.groupPic : chat.users.find(u => u._id !== currentUser?._id)?.pic} className="w-10 h-10 rounded-full cursor-pointer object-cover border border-gray-700 shrink-0" onClick={onOpenDetail} />
+
                     <div className="flex flex-col cursor-pointer min-w-0" onClick={onOpenDetail}>
+
+
+
                         <span className="text-white font-medium truncate">{chat.isGroupChat ? chat.chatName : chat.users.find(u => u._id !== currentUser?._id)?.name}</span>
-                        <span className="text-[11px] text-[#00a884] truncate italic">{getStatusText()}</span>
+                        <span className={`text-[11px] truncate italic ${getStatusText() === "online" || getStatusText().includes("online") ? "text-[#00a884]" : "text-gray-400"}`}>
+                            {getStatusText()}
+                        </span>
+
+
+
+
                     </div>
                 </div>
                 <div className="relative" ref={headerMenuRef}>
@@ -327,13 +362,13 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
             {!isSelectionMode && (
                 <div className="h-16 bg-[#202c33] flex items-center px-4 gap-3 z-50">
                     <FaSmile className="text-gray-400 text-xl cursor-pointer emoji-trigger shrink-0" onClick={() => setShowEmoji(!showEmoji)} />
-                    
+
                     {/* 🚨 Updated Emoji Picker Component */}
                     {showEmoji && (
                         <div className="absolute bottom-20 left-4 z-50">
-                            <EmojiPicker 
-                                onEmojiClick={onEmojiClick} 
-                                theme="dark" 
+                            <EmojiPicker
+                                onEmojiClick={onEmojiClick}
+                                theme="dark"
                                 searchDisabled={false}
                                 skinTonesDisabled={true}
                                 width={300}

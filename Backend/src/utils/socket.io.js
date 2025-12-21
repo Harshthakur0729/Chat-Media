@@ -1,8 +1,9 @@
 import { Server } from "socket.io";
-
+import User from "../modul/user.schema.js";
+const userOnline = new Map();
 export const initSocket = (server) => {
     const io = new Server(server, {
-        pingTimeout: 60000, 
+        pingTimeout: 60000,
         cors: {
             origin: process.env.ORIGIN ? [process.env.ORIGIN, "http://localhost:5173"] : ["http://localhost:5173"],
             methods: ["GET", "POST"],
@@ -19,12 +20,17 @@ export const initSocket = (server) => {
         console.log("✅ Socket Connected:", socket.id);
 
         // 1. USER SETUP 
-        socket.on("setup", (userData) => {
+        socket.on("setup", async (userData) => {
             try {
                 const userId = getUserId(userData);
                 if (userId) {
+                    socket.userId = userId;
                     socket.join(userId);
-                    console.log(`👤 User Joined Personal Room: ${userId}`);
+                    await User.findByIdAndUpdate(userId, { isOnline: true });
+                    userOnline.set(userId, socket.id);
+                    console.log(`👤 User Online: ${userId}`);
+                    socket.broadcast.emit("user online", userId);
+                    console.log(`👤 User Joined Personal Room: ${userData.name}`);
                     socket.emit("connected");
                 }
             } catch (error) {
@@ -51,13 +57,8 @@ export const initSocket = (server) => {
 
                 chat.users.forEach((user) => {
                     const userId = getUserId(user);
-                    
-                    // Sender ko message wapas nahi bhejna
                     if (!userId || userId === senderId) return;
 
-                    // POINT 7 logic: Receiver ke personal room mein message bhejna
-                    // Is newMessageReceived ke andar poora 'chat' object hona chahiye 
-                    // taaki Sidebar use turant display kar sake
                     socket.in(userId).emit("message recieved", newMessageReceived);
                 });
             } catch (error) {
@@ -149,9 +150,19 @@ export const initSocket = (server) => {
         });
 
         // 10. DISCONNECT 
-        socket.on("disconnect", () => {
+        socket.on("disconnect", async () => {
+            if (socket.userId) {
+                const matchingSockets = await io.in(socket.userId).fetchSockets();
+                if (matchingSockets.length === 0) {
+                    socket.broadcast.emit("user offline", socket.userId);
+                    userOnline.delete(socket.userId);
+                    await User.findByIdAndUpdate(socket.userId, { isOnline: false });
+                    console.log(`👤 User Offline & DB Updated: ${socket.userId}`);
+                } else {
+                    console.log(`📱 User still has ${matchingSockets.length} active tab(s)`);
+                }
+            }
             console.log("⚠️ USER DISCONNECTED:", socket.id);
-            socket.removeAllListeners();
         });
     });
 };

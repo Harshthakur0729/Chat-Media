@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaEllipsisV, FaSearch, FaTrashAlt, FaArrowLeft, FaTimes, FaCheck, FaBars } from "react-icons/fa";
 import API from "../Utils/API";
-import { decryptMessage } from "../Utils/encryption";
+import { decryptMessage, encryptMessage } from "../Utils/encryption";
 import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
 import io from "socket.io-client";
-
 const ENDPOINT = import.meta.env.VITE_BACKEND_SOCKET_URL;
 let socket;
 
@@ -24,21 +23,64 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
     const [currentUser, setCurrentUser] = useState(null);
 
     //  LocalStorage Helpers 
-    const getVisibleChatIds = () => JSON.parse(localStorage.getItem("visibleChats") || "[]");
-    
+    const getVisibleChatIds = () => {
+        const encryptedData = localStorage.getItem("visibleChats");
+        if (!encryptedData) return [];
+
+        if (encryptedData.startsWith("[")) {
+            try {
+                return JSON.parse(encryptedData);
+            } catch (e) { return []; }
+        }
+        try {
+            const decryptedString = decryptMessage(encryptedData);
+            if (!decryptedString || decryptedString === encryptedData) return [];
+            return JSON.parse(decryptedString || "[]");
+        } catch (error) {
+            console.error("Decryption failed for Sidebar IDs:", error);
+            return [];
+        }
+    }
+
+
+
     const saveChatIdToLocal = (id) => {
         const ids = getVisibleChatIds();
         if (!ids.includes(id)) {
             const updatedIds = [...ids, id];
-            localStorage.setItem("visibleChats", JSON.stringify(updatedIds));
+
+            const encryptID = encryptMessage(JSON.stringify(updatedIds));
+            localStorage.setItem("visibleChats", encryptID);
         }
     };
 
     const removeChatIdFromLocal = (id) => {
         const ids = getVisibleChatIds();
         const updatedIds = ids.filter(chatId => chatId !== id);
-        localStorage.setItem("visibleChats", JSON.stringify(updatedIds));
+        if (updatedIds.length === 0) {
+            localStorage.removeItem("visibleChats");
+        }
+        const encryptedIds = encryptMessage(JSON.stringify(updatedIds));
+        localStorage.setItem("visibleChats", encryptedIds);
     };
+
+    const handleLogout = async () => {
+        try {
+            await API.get("/user/logout");
+            if (socket) {
+                socket.disconnect();
+            }
+
+            localStorage.removeItem("Token");
+
+            window.location.href = "/login";
+        } catch (err) {
+            console.error("Logout Error:", err);
+            localStorage.removeItem("Token");
+            window.location.href = "/login";
+        }
+    };
+
 
     useEffect(() => {
         const fetchInitialData = async () => {
@@ -53,8 +95,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
                 fetchChats();
             } catch (err) {
                 toast.error("Session expired!");
-                localStorage.clear();
-                window.location.href = "/login";
+                handleLogout();
             }
         };
         fetchInitialData();
@@ -65,7 +106,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
         if (!socket) return;
         socket.on("message recieved", (newMessage) => {
             if (!newMessage.chat.isGroupChat) saveChatIdToLocal(newMessage.chat._id);
-            fetchChats(); 
+            fetchChats();
         });
         socket.on("removed from group", (chatId) => {
             setChats(prev => prev.filter(c => c._id !== chatId));
@@ -180,7 +221,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
 
     return (
         <div className={`flex flex-col h-full bg-[#111b21] relative overflow-hidden border-r border-gray-800 transition-all duration-300 ${isSidebarOpen ? "w-full" : "w-[60px]"}`}>
-            
+
             {/* Header Area */}
             <div className={`p-4 bg-[#202c33] flex items-center h-16 shrink-0 border-b border-gray-800/50 ${isSidebarOpen ? "justify-between" : "justify-center"}`}>
                 {isSidebarOpen ? (
@@ -191,9 +232,9 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
                         </div>
                         <div className="flex items-center gap-4">
                             {/* CLOSE BUTTON */}
-                            <FaTimes 
-                                className="text-gray-400 cursor-pointer hover:text-white transition-all text-lg" 
-                                onClick={() => setIsSidebarOpen(false)} 
+                            <FaTimes
+                                className="text-gray-400 cursor-pointer hover:text-white transition-all text-lg"
+                                onClick={() => setIsSidebarOpen(false)}
                             />
                             <FaEllipsisV className="text-gray-400 cursor-pointer hover:text-white" onClick={() => setShowSettings(!showSettings)} />
                         </div>
@@ -201,9 +242,9 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
                 ) : (
                     /*  SIDEBAR OPEN BUTTON */
                     <div className="flex justify-center items-center w-full animate-in slide-in-from-left duration-300">
-                        <FaBars 
-                            className="text-gray-400 cursor-pointer hover:text-[#00a884] text-xl transition-colors" 
-                            onClick={() => setIsSidebarOpen(true)} 
+                        <FaBars
+                            className="text-gray-400 cursor-pointer hover:text-[#00a884] text-xl transition-colors"
+                            onClick={() => setIsSidebarOpen(true)}
                             title="Open Sidebar"
                         />
                     </div>
@@ -212,12 +253,12 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
 
             {isSidebarOpen && (
                 <div className="flex-1 flex flex-col overflow-hidden animate-in fade-in duration-500">
-                    
+
                     {/* Settings Dropdown */}
                     {showSettings && (
                         <div className="absolute right-4 top-14 w-44 bg-[#233138] rounded shadow-2xl py-2 z-50 border border-gray-700">
                             <div className="px-4 py-2 hover:bg-[#111b21] text-sm text-gray-200 cursor-pointer" onClick={() => navigate("/profile")}>Profile</div>
-                            <div className="px-4 py-2 hover:bg-[#111b21] text-sm text-red-400 cursor-pointer" onClick={() => { localStorage.clear(); window.location.href = "/login"; }}>Logout</div>
+                            <div className="px-4 py-2 hover:bg-[#111b21] text-sm text-red-400 cursor-pointer" onClick={handleLogout}>Logout</div>
                         </div>
                     )}
 
