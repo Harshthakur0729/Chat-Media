@@ -18,13 +18,6 @@ const ResetPassword = () => {
     });
 
     const [toast, setToast] = useState({ show: false, message: "", type: "" });
-    useEffect(() => {
-        const token = localStorage.getItem("Token") || document.cookie.includes("User_Token");
-
-        if (token) {
-            navigate("/");
-        }
-    }, [navigate]);
 
     const showToast = (message, type) => {
         setToast({ show: true, message, type });
@@ -39,6 +32,7 @@ const ResetPassword = () => {
     //  Handle Submit 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const token = localStorage.getItem("Token") || document.cookie.includes("User_Token");
 
         if (!formData.identifier || !formData.otp || !formData.newPassword) {
             showToast("All fields are required.", "error");
@@ -52,7 +46,10 @@ const ResetPassword = () => {
 
             if (res.status === 200) {
                 showToast("Password reset successfully! Redirecting to Login...", "success");
-                setTimeout(() => navigate("/login"), 1000);
+                setTimeout(() => {
+                    navigate(token ? "/" : "/login");
+                }, 1000);
+
             }
         } catch (error) {
             const errorMsg = error.response?.data?.message || "Reset failed. Check OTP or try again.";
