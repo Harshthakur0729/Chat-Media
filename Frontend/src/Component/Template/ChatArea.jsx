@@ -17,10 +17,9 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
     const [showEmoji, setShowEmoji] = useState(false);
     const [activeBubbleMenu, setActiveBubbleMenu] = useState(null);
     const [editingMsgId, setEditingMsgId] = useState(null);
-    const [selectedFiles, setSelectedFiles] = useState([]); // Storage for raw files
+    const [selectedFiles, setSelectedFiles] = useState([]); 
     const [uploading, setUploading] = useState(false);
 
-    // 🚨 Logic to handle and preview files locally before sending
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files);
         const fileObjects = files.map(file => ({
@@ -36,7 +35,7 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
         setSelectedFiles(prev => prev.filter((_, i) => i !== index));
     };
 
-    // 🚨 Selection Mode States
+    // Selection Mode States
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedMsgs, setSelectedMsgs] = useState([]);
     const [bulkActionType, setBulkActionType] = useState(null);
@@ -45,7 +44,7 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
     const scrollRef = useRef(null);
     const headerMenuRef = useRef(null);
 
-    // 🚨 Click Outside Logic
+    //  Click Outside Logic
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (headerMenuRef.current && !headerMenuRef.current.contains(event.target)) {
@@ -221,7 +220,7 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
     return (
         <div className="flex flex-col h-full w-full bg-[#0b141a] relative overflow-hidden">
 
-            {/* 🟢 HEADER SECTION */}
+            {/* HEADER SECTION */}
             <div className="h-16 bg-[#202c33] flex items-center justify-between px-4 shrink-0 z-[60] border-b border-gray-800">
                 <div className="flex items-center gap-3 min-w-0">
                     <FaArrowLeft className="md:hidden text-gray-400 cursor-pointer" onClick={onBack} />
@@ -290,7 +289,7 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
                                         </div>
                                     )}
                                 </div>
-                                {/* 🚨 Bottom Right Loading & Time */}
+                                {/*  Bottom Right Loading & Time */}
                                 <div className="flex items-center justify-end gap-1 mt-1">
                                     <span className="text-[9px] text-gray-300">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                     {isSender && (
@@ -306,7 +305,7 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
                 <div ref={scrollRef} />
             </div>
 
-            {/* 🚨 PREVIEW SECTION (Files selected but not sent yet) */}
+            {/* PREVIEW SECTION */}
             {selectedFiles.length > 0 && (
                 <div className="bg-[#111b21] p-3 flex gap-4 overflow-x-auto border-t border-gray-800 shrink-0">
                     {selectedFiles.map((item, index) => (

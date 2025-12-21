@@ -23,7 +23,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
     const [showSettings, setShowSettings] = useState(false);
     const [currentUser, setCurrentUser] = useState(null);
 
-    // --- LocalStorage Helpers ---
+    //  LocalStorage Helpers 
     const getVisibleChatIds = () => JSON.parse(localStorage.getItem("visibleChats") || "[]");
     
     const saveChatIdToLocal = (id) => {
@@ -190,7 +190,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
                             <span className="font-semibold text-sm text-gray-100 truncate w-24 lg:w-auto">{currentUser?.name || "User"}</span>
                         </div>
                         <div className="flex items-center gap-4">
-                            {/* CLOSE BUTTON (X) */}
+                            {/* CLOSE BUTTON */}
                             <FaTimes 
                                 className="text-gray-400 cursor-pointer hover:text-white transition-all text-lg" 
                                 onClick={() => setIsSidebarOpen(false)} 
@@ -199,7 +199,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
                         </div>
                     </>
                 ) : (
-                    /* 🚨 SIDEBAR BAND HONE PAR SIRF YE BUTTON DIKHEGA */
+                    /*  SIDEBAR OPEN BUTTON */
                     <div className="flex justify-center items-center w-full animate-in slide-in-from-left duration-300">
                         <FaBars 
                             className="text-gray-400 cursor-pointer hover:text-[#00a884] text-xl transition-colors" 
@@ -210,7 +210,6 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
                 )}
             </div>
 
-            {/* Baaki Content (Search, Chats, Panels) sirf tab dikhega jab Sidebar khula ho */}
             {isSidebarOpen && (
                 <div className="flex-1 flex flex-col overflow-hidden animate-in fade-in duration-500">
                     
@@ -265,7 +264,7 @@ const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }
                         )}
                     </div>
 
-                    {/* Group Panel (Inner layer for safety) */}
+                    {/* Group Panel */}
                     <div className={`absolute inset-0 bg-[#111b21] z-[110] transition-transform duration-300 ${showGroupPanel ? "translate-x-0" : "-translate-x-full"}`}>
                         <div className="h-28 bg-[#202c33] flex items-end p-5 gap-5 shadow-lg">
                             <FaArrowLeft className="text-gray-200 cursor-pointer mb-1 hover:text-white transition-colors" onClick={() => setShowGroupPanel(false)} />

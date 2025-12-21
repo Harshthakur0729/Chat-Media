@@ -10,7 +10,7 @@ const Profile = () => {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
 
-    // --- States ---
+    //  States 
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
@@ -29,13 +29,13 @@ const Profile = () => {
     const [imagePreview, setImagePreview] = useState(null);
     const [selectedFile, setSelectedFile] = useState(null);
 
-    // --- Helper: Show Toast ---
+    //  Helper: Show Toast 
     const showToast = (message, type) => {
         setToast({ show: true, message, type });
         setTimeout(() => setToast({ show: false, message: "", type: "" }), 4000);
     };
 
-    // --- 1. Fetch User Data ---
+    //  1. Fetch User Data 
     const fetchProfile = async () => {
         try {
             const res = await axios.get(`${API}/user/profile`, { withCredentials: true });
@@ -59,7 +59,7 @@ const Profile = () => {
         fetchProfile();
     }, []);
 
-    // --- 2. Input Handling ---
+    //  2. Input Handling 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
@@ -72,7 +72,7 @@ const Profile = () => {
         }
     };
 
-    // --- 3. Update Function ---
+    //  3. Update Function 
     const handleUpdate = async (e) => {
         e.preventDefault();
         setUpdating(true);
@@ -129,13 +129,12 @@ const Profile = () => {
     );
 
     return (
-        // 👇👇 Modified Container: h-screen + overflow-y-auto + no-scrollbar 👇👇
         <div className="h-screen bg-black text-white font-sans relative overflow-y-auto no-scrollbar selection:bg-indigo-500/30">
 
             {/* Background Texture */}
             <div className="fixed inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
 
-            {/* --- TOAST NOTIFICATION --- */}
+            {/*  TOAST NOTIFICATION  */}
             <div className={`fixed top-6 left-1/2 transform -translate-x-1/2 z-[60] transition-all duration-500 ease-in-out ${toast.show ? 'translate-y-0 opacity-100' : '-translate-y-20 opacity-0'}`}>
                 <div className={`flex items-center gap-3 px-6 py-4 rounded-xl shadow-2xl border ${toast.type === 'success' ? 'bg-zinc-900 border-green-500/50 text-green-400' : 'bg-zinc-900 border-red-500/50 text-red-400'}`}>
                     {toast.type === 'success' ? <CheckCircle size={24} /> : <AlertCircle size={24} />}
@@ -143,7 +142,7 @@ const Profile = () => {
                 </div>
             </div>
 
-            {/* --- HEADER --- */}
+            {/*  HEADER  */}
             <div className="sticky top-0 z-40 h-16 bg-zinc-900/80 backdrop-blur-xl border-b border-zinc-800 flex items-center px-4 sm:px-6 gap-4">
                 <button
                     onClick={() => navigate("/")}
@@ -154,12 +153,12 @@ const Profile = () => {
                 <h2 className="text-lg sm:text-xl font-bold tracking-wide">Settings & Profile</h2>
             </div>
 
-            {/* --- MAIN CONTENT (Grid Layout) --- */}
+            {/*  MAIN CONTENT  */}
             <div className="max-w-6xl mx-auto p-4 sm:p-8 relative z-10 pb-20">
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10">
 
-                    {/* ================= LEFT COLUMN: PROFILE CARD ================= */}
+                    {/*  LEFT COLUMN: PROFILE CARD  */}
                     <div className="md:col-span-4 lg:col-span-4">
                         {/* Sticky logic for desktop scrolling */}
                         <div className="bg-zinc-900/40 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-xl backdrop-blur-sm md:sticky md:top-24 flex flex-col items-center text-center">
@@ -200,7 +199,7 @@ const Profile = () => {
                         </div>
                     </div>
 
-                    {/* ================= RIGHT COLUMN: DETAILS FORM ================= */}
+                    {/*  RIGHT COLUMN: DETAILS FORM  */}
                     <div className="md:col-span-8 lg:col-span-8">
                         <form onSubmit={handleUpdate} className="bg-zinc-900/40 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-xl backdrop-blur-sm">
 
@@ -223,7 +222,7 @@ const Profile = () => {
 
                             <div className="space-y-6">
 
-                                {/* Grid for Name & Email */}
+                                {/*  Name & Email */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
                                         <label className="text-xs uppercase tracking-wider text-zinc-500 font-bold flex items-center gap-2 ml-1">
@@ -271,7 +270,7 @@ const Profile = () => {
                                     )}
                                 </div>
 
-                                {/* --- CHANGE PASSWORD (Edit Mode) --- */}
+                                {/*  CHANGE PASSWORD  */}
                                 {isEditing && (
                                     <div className="pt-8 border-t border-zinc-800 animate-in slide-in-from-top-4 fade-in duration-500">
                                         <h3 className="text-base font-semibold text-white flex items-center gap-2 mb-4">
@@ -302,7 +301,7 @@ const Profile = () => {
                                     </div>
                                 )}
 
-                                {/* --- ACTION BUTTONS --- */}
+                                {/*  ACTION BUTTONS  */}
                                 {isEditing && (
                                     <div className="pt-6 space-y-4 border-t border-zinc-800 mt-6">
                                         {updating && (

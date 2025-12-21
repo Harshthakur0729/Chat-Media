@@ -10,8 +10,7 @@ const Register = () => {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
-    // Toast State
-    const [toast, setToast] = useState({ show: false, message: "", type: "" }); // type: 'success' or 'error'
+    const [toast, setToast] = useState({ show: false, message: "", type: "" }); 
 
     const [userDetails, setUserDetails] = useState({
         name: "",
@@ -19,7 +18,6 @@ const Register = () => {
         password: ""
     });
 
-    //  Helper
     const showToast = (message, type) => {
         setToast({ show: true, message, type });
         setTimeout(() => {

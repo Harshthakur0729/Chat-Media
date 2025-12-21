@@ -1,16 +1,12 @@
 import CryptoJS from "crypto-js";
 
-const SECRET_KEY = import.meta.env.VITE_SECRET_KEY; // Env se key
-
-// --- ENCRYPT MESSAGE (Symmetry with your Decrypt logic) ---
+const SECRET_KEY = import.meta.env.VITE_SECRET_KEY;
+// Encrypt Message
 export const encryptMessage = (plainText) => {
   if (!plainText) return "";
 
   try {
-    // 1. Random IV generate karna 
     const iv = CryptoJS.lib.WordArray.random(16);
-
-    // 2. Encrypt karna (CTR Mode + NoPadding jaisa aapke decrypt mein hai)
     const encrypted = CryptoJS.AES.encrypt(
       plainText,
       CryptoJS.enc.Hex.parse(SECRET_KEY),
@@ -21,8 +17,6 @@ export const encryptMessage = (plainText) => {
       }
     );
 
-    // 3. IV aur Encrypted Data ko combine karna (Format: iv:ciphertext)
-    // Ye format zaroori hai kyunki aapka decrypt function split(":") use kar raha hai
     return iv.toString(CryptoJS.enc.Hex) + ":" + encrypted.toString();
   } catch (error) {
     console.error("Encryption Error:", error);
@@ -30,7 +24,10 @@ export const encryptMessage = (plainText) => {
   }
 };
 
-// --- YOUR EXISTING DECRYPT MESSAGE ---
+
+
+// Decrypt Message
+
 export const decryptMessage = (encryptedText) => {
   if (!encryptedText || typeof encryptedText !== "string" || !encryptedText.includes(":")) {
     return encryptedText;

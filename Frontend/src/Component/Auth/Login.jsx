@@ -54,12 +54,12 @@ const Login = () => {
     return (
         <div className="min-h-screen bg-black text-white flex items-center justify-center relative overflow-hidden font-sans selection:bg-indigo-500 selection:text-white px-4 py-10 sm:px-6 lg:px-8">
 
-            {/* --- Background Effects --- */}
+            {/*  Background Effects  */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
             <div className="absolute top-[-10%] right-[-10%] w-64 h-64 sm:w-96 sm:h-96 bg-indigo-600/30 rounded-full blur-[80px] sm:blur-[128px] pointer-events-none animate-pulse"></div>
             <div className="absolute bottom-[-10%] left-[-10%] w-64 h-64 sm:w-96 sm:h-96 bg-purple-600/30 rounded-full blur-[80px] sm:blur-[128px] pointer-events-none animate-pulse"></div>
 
-            {/* --- Main Card --- */}
+            {/*  Main Card  */}
             <div className="w-full max-w-md relative z-10">
 
                 <div className="bg-zinc-900/60 backdrop-blur-2xl border border-white/10 rounded-2xl sm:rounded-3xl shadow-[0_0_40px_-10px_rgba(79,70,229,0.3)] p-6 sm:p-8 transform transition-all hover:scale-[1.01] duration-500">

@@ -216,7 +216,6 @@ const DetailBar = ({ chat, onClose }) => {
         <div className="flex flex-col items-center p-8 bg-[#111b21] mb-2 shadow-sm">
           <div className="relative group">
             <img src={profilePic} className="w-48 h-48 rounded-full object-cover border-4 border-[#202c33]" alt="P" />
-            {/* 🚨 Changed: lg variant added for hover logic on web */}
             <div onClick={() => setViewFullPic(true)} className="absolute inset-0 bg-black/20 rounded-full flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 cursor-pointer transition-all">
               <FaEye className="text-white text-3xl" />
             </div>
@@ -280,7 +279,6 @@ const DetailBar = ({ chat, onClose }) => {
                 {(chat.groupAdmin?._id || chat.groupAdmin) === member._id ?
                   <span className="text-[8px] border border-[#00a884] text-[#00a884] px-2 py-0.5 rounded font-black uppercase tracking-tighter">Admin</span>
                   : isAdmin && (
-                    /* 🚨 Changed: lg variant added for hover logic on web */
                     <FaUserMinus className="text-gray-500 hover:text-red-500 cursor-pointer opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all transform hover:scale-110" onClick={() => handleRemoveMember(member._id)} />
                   )
                 }
