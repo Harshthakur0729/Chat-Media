@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import io from "socket.io-client";
 import Swal from "sweetalert2";
 
-const ENDPOINT = "http://localhost:3000";
+const ENDPOINT = import.meta.env.VITE_BACKEND_SOCKET_URL;
 let socket;
 
 const DetailBar = ({ chat, onClose }) => {

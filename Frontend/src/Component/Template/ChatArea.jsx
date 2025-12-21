@@ -7,7 +7,7 @@ import Picker from '@emoji-mart/react';
 import data from '@emoji-mart/data';
 import { toast } from "react-hot-toast";
 
-const ENDPOINT = "http://localhost:3000";
+const ENDPOINT = import.meta.env.VITE_BACKEND_SOCKET_URL;
 
 const ChatArea = ({ chat, onBack, onOpenDetail }) => {
     const [messages, setMessages] = useState([]);
@@ -177,10 +177,10 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
                     const res = await fetch(`https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUD_NAME}/upload`, { method: "POST", body: formData });
                     const fData = await res.json();
                     if (fData.secure_url) {
-                        uploadedAttachments.push({ 
-                            url: fData.secure_url, 
-                            public_id: fData.public_id, 
-                            fileType: item.type === "application" ? "none" : item.type 
+                        uploadedAttachments.push({
+                            url: fData.secure_url,
+                            public_id: fData.public_id,
+                            fileType: item.type === "application" ? "none" : item.type
                         });
                     }
                 } catch (e) { toast.error("Upload failed"); }
@@ -189,10 +189,10 @@ const ChatArea = ({ chat, onBack, onOpenDetail }) => {
         }
 
         try {
-            const { data } = await API.post("/message", { 
-                content: newMessage, 
-                chatId: chat._id, 
-                attachments: uploadedAttachments 
+            const { data } = await API.post("/message", {
+                content: newMessage,
+                chatId: chat._id,
+                attachments: uploadedAttachments
             });
             socketRef.current.emit("new message", data);
             setMessages(prev => [...prev, data]);

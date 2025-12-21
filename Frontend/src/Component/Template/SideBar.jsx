@@ -7,7 +7,7 @@ import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
 import io from "socket.io-client";
 
-const ENDPOINT = "http://localhost:3000";
+const ENDPOINT = import.meta.env.VITE_BACKEND_SOCKET_URL;
 let socket;
 
 const Sidebar = ({ selectedChat, onSelectChat, isSidebarOpen, setIsSidebarOpen }) => {

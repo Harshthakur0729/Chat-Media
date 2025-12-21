@@ -5,7 +5,7 @@ import DetailBar from "../Template/DetailBar";
 
 const Chat = () => {
   const [selectedChat, setSelectedChat] = useState(null);
-  const [view, setView] = useState("sidebar"); 
+  const [view, setView] = useState("sidebar");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showDetail, setShowDetail] = useState(false);
 
@@ -72,7 +72,7 @@ const Chat = () => {
           />
         ) : (
           <div className="hidden md:flex flex-col items-center justify-center w-full h-full text-gray-600 bg-[#222e35] bg-opacity-20">
-             <div className="text-center">
+            <div className="text-center">
               <h2 className="text-xl font-light text-gray-300">Select a chat to start messaging</h2>
               <p className="text-sm mt-2 text-gray-500">End-to-end encrypted</p>
             </div>
